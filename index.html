@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#11131b">
+<title>Relay — Private Screenrooms</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script defer src="config.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+ <a class="brand" href="./"><span class="logo">R<span>↗</span></span><span>relay<span class="brand-dot">.</span><small>SCREENROOMS</small></span></a>
+ <div class="section-label">DEIN RAUM</div>
+ <div class="room-nav"><span class="nav-icon">▣</span><div><strong>Privater Call</strong><small>1:1 · Sprachraum</small></div><i id="navDot"></i></div>
+ <div class="section-label">TEILNEHMER <span id="count">1 / 2</span></div>
+ <div class="person"><div class="avatar self">DU</div><div><strong>Du</strong><small id="selfMic">Mikrofon aus</small></div><span class="mini" id="selfIcon">○</span></div>
+ <div class="person" id="otherPerson"><div class="avatar remote">?</div><div><strong>Gast</strong><small id="guestStatus">Nicht verbunden</small></div><span class="mini">○</span></div>
+ <div class="sidebar-bottom"><div class="privacy"><span>◈</span><div><strong>Privater Raum</strong><small>Nur mit Einladungslink und Bestätigung.</small></div></div><button id="leave" class="danger" disabled>⇥ Raum verlassen</button></div>
+</aside>
+<main>
+<header><div class="header-title"><span class="header-icon">▣</span><div><h1>Privater Call</h1><p>Sprachchat & Bildschirmfreigabe</p></div></div><div class="header-actions"><span class="pill" id="connection"><i></i><span>Offline</span></span><button class="button secondary" id="copy" disabled>↗ Einladung kopieren</button><button id="leaveMobile" class="button secondary" disabled>Raum verlassen</button></div></header>
+<div class="workspace">
+<section class="center">
+ <div class="stage" id="stage">
+  <video id="remoteVideo" autoplay playsinline></video>
+  <div id="placeholder" class="placeholder"><div class="screen-art"><div class="screen-bar"><b></b><b></b><b></b></div><div class="screen-mark">↗</div><span></span></div><h2 id="stageTitle">Dein gemeinsamer Bildschirm.</h2><p id="stageText">Erstelle einen privaten Raum und lade eine Person ein.</p><button class="button primary" id="start">＋ Raum erstellen</button></div>
+  <div class="live-label" id="liveLabel" hidden><span></span> LIVE <span id="liveType"></span></div>
+  <div id="localPreview" class="local-preview" hidden><video id="localVideo" autoplay muted playsinline></video><span>Dein Stream</span></div>
+  <div class="stage-controls"><span id="streamInfo">Kein Stream aktiv</span><button id="play" hidden>▶ Wiedergabe starten</button><button id="fullscreen" title="Vollbild" disabled>⛶</button></div>
+ </div>
+ <div class="call-bar">
+  <div class="call-text"><span class="pulse" id="callDot"></span><div><strong id="callTitle">Bereit zum Anrufen</strong><small id="elapsed">Noch nicht verbunden</small></div></div>
+  <div class="controls"><button id="mic" disabled><span class="control-icon">◉</span><span>Mikrofon an</span></button><button id="deafen" disabled><span class="control-icon">♫</span><span>Ton aus</span></button><button id="share" class="share-button" disabled><span class="control-icon">▣</span><span>Bildschirm teilen</span></button></div>
+ </div>
+ <div class="notice" id="notice" role="status">Für beste Ergebnisse: Chrome oder Edge auf einem Computer verwenden.</div>
+</section>
+<aside class="settings">
+ <div class="panel-top"><span class="panel-icon">≋</span><div><h2>Stream-Einstellungen</h2><p>Bildqualität & Audio</p></div></div>
+ <div class="setting-group"><label for="resolution">Auflösung</label><select id="resolution"><option value="720">720p · HD</option><option value="1080" selected>1080p · Full HD</option><option value="1440">1440p · QHD</option><option value="2160">2160p · 4K</option></select>
+ <label>Bildrate</label><div class="segmented" id="fps"><button data-fps="30">30 FPS</button><button class="active" data-fps="60">60 FPS</button></div>
+ <label for="bitrate">Max. Videobitrate <output id="bitrateValue">12 Mbit/s</output></label><input id="bitrate" type="range" min="2" max="50" value="12" step="1"><div class="range-labels"><span>2 Mbit/s</span><span>50 Mbit/s</span></div>
+ <label class="switch-row"><span>Stream-Sound<small>Ton der geteilten Quelle</small></span><input id="captureAudio" type="checkbox" checked></label>
+ </div>
+ <div class="setting-group"><h3>Wiedergabe</h3><label for="streamVolume">Stream-Lautstärke <output id="streamVolumeValue">100%</output></label><input type="range" id="streamVolume" min="0" max="100" value="100"><label for="voiceVolume">Sprach-Lautstärke <output id="voiceVolumeValue">100%</output></label><input type="range" id="voiceVolume" min="0" max="100" value="100"></div>
+ <div class="setting-group stats"><h3>Live-Verbindung <span id="statsDot">●</span></h3><dl><div><dt>Auflösung</dt><dd id="statRes">–</dd></div><div><dt>Bildrate</dt><dd id="statFps">–</dd></div><div><dt>Bitrate</dt><dd id="statBitrate">–</dd></div><div><dt>Latenz (RTT)</dt><dd id="statRtt">–</dd></div><div><dt>Verbindung</dt><dd id="statRoute">–</dd></div></dl><p id="statsHint">Werte werden während des Calls gemessen.</p></div>
+ <details class="advanced"><summary>Verbindung konfigurieren</summary><p>Optionaler TURN-Server, nur für diese Sitzung (vor dem Beitritt).</p><label for="turnUrl">TURN-URL</label><input id="turnUrl" placeholder="turn:server:3478"><label for="turnUser">Benutzername</label><input id="turnUser" autocomplete="off"><label for="turnPass">Passwort</label><input id="turnPass" type="password" autocomplete="off"></details>
+</aside>
+</div>
+<footer><span>◈ WebRTC · Direktverbindung, wenn möglich</span><span>Keine Aufzeichnung durch diese App</span></footer>
+</main>
+</div>
+<audio id="remoteMic" autoplay></audio><audio id="remoteSound" autoplay></audio>
+<dialog id="approval"><h2>Beitrittsanfrage</h2><p>Eine Person mit deinem Einladungslink möchte dem Raum beitreten. Lass nur jemanden hinein, den du erwartest.</p><div class="dialog-actions"><button id="reject" class="button secondary">Ablehnen</button><button id="accept" class="button primary">Zulassen</button></div></dialog>
+</body></html>
